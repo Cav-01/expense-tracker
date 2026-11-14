@@ -14,3 +14,10 @@ class TransactionRead(TransactionCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class CategorySummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    category: str
+    total_cents: int

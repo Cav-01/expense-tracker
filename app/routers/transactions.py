@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app import models, schemas
@@ -20,6 +20,32 @@ def create_transaction(payload: schemas.TransactionCreate, db: Session = Depends
 @router.get("", response_model=list[schemas.TransactionRead])
 def list_transactions(db: Session = Depends(get_db)):
     return db.scalars(select(models.Transaction).order_by(models.Transaction.date.desc())).all()
+
+
+@router.get("/summary", response_model=list[schemas.CategorySummary])
+def transaction_summary(db: Session = Depends(get_db)):
+    stmt = (
+        select(
+            models.Transaction.category, 
+            func.sum(models.Transaction.amount_cents).label("total_cents")
+        )
+        .group_by(models.Transaction.category)
+        .order_by(models.Transaction.category)
+    )
+    return db.execute(stmt).all()
+
+@router.get("/summary/spending", response_model=list[schemas.CategorySummary])
+def spending_summary(db: Session = Depends(get_db)):
+    stmt = (
+        select(
+            models.Transaction.category, 
+            func.sum(models.Transaction.amount_cents).label("total_cents")
+        )
+        .where(models.Transaction.amount_cents < 0)
+        .group_by(models.Transaction.category)
+        .order_by(models.Transaction.category)
+    )
+    return db.execute(stmt).all()
 
 
 @router.get("/{tx_id}", response_model=schemas.TransactionRead)

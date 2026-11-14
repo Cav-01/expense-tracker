@@ -62,3 +62,32 @@ def test_validation_rejects_empty_category(client):
     bad = client.post("/transactions", json={**SAMPLE, "category": ""})
     assert bad.status_code == 422
 
+
+
+def test_empty_summary(client):
+    assert client.get("/transactions/summary").json() == []
+
+def test_transaction_summary_totals_per_category(client):
+    client.post("/transactions", json={**SAMPLE, "amount_cents": 100, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": 250, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": -25, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": 67, "category": "steam"})
+    response = client.get("/transactions/summary")
+    assert response.status_code == 200
+    assert response.json() == [
+        {"category": "cream", "total_cents": 325}, 
+        {"category": "steam", "total_cents": 67},
+    ]
+
+def test_spending_summary_totals_per_category(client):
+    client.post("/transactions", json={**SAMPLE, "amount_cents": -100, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": 250, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": -360, "category": "cream"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": -67, "category": "steam"})
+    client.post("/transactions", json={**SAMPLE, "amount_cents": 20, "category": "steam"})
+    response = client.get("/transactions/summary/spending")
+    assert response.status_code == 200
+    assert response.json() == [
+        {"category": "cream", "total_cents": -460}, 
+        {"category": "steam", "total_cents": -67},
+    ]
