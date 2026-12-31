@@ -9,6 +9,8 @@ built with Python, FastAPI, SQLAlchemy 2.0, Pydantic v2 and SQLite.
 - Date-range filtering
 - Money represented in integer cents to avoid floating-point errors
 
+## Live demo: https://expense-tracker-box9.onrender.com/docs
+***Do <u>not</u> enter real data. This demo is currently without authentication.***
 
 ### Run locally:
 
